@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AgriTrustLLM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --green-dark: #1a3a2a;
+    --green-mid: #2d6a4f;
+    --green-light: #52b788;
+    --green-pale: #d8f3dc;
+    --cream: #f8f5ee;
+    --amber: #e9a825;
+    --red-flag: #c0392b;
+    --text-dark: #1a1a1a;
+    --text-mid: #4a5568;
+    --text-light: #8a9bb0;
+    --border: #e2e8e0;
+    --shadow: 0 4px 24px rgba(26,58,42,0.10);
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--green-dark);
+    padding: 0 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--green-light);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  .logo-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.35rem;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+
+  .logo-text span { color: var(--green-light); }
+
+  .header-tag {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* Layout */
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  .intro {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .intro h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--green-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .intro p {
+    color: var(--text-mid);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* Crop badges */
+  .crop-badges {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .crop-badge {
+    background: var(--green-pale);
+    color: var(--green-mid);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.9rem;
+    border-radius: 100px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+  }
+
+  .card-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-light);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Query input */
+  textarea {
+    width: 100%;
+    min-height: 100px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    background: var(--cream);
+    resize: vertical;
+    transition: border-color 0.2s;
+    outline: none;
+    line-height: 1.6;
+  }
+
+  textarea:focus { border-color: var(--green-light); background: #fff; }
+  textarea::placeholder { color: var(--text-light); }
+
+  /*  Mode selector  */
+  .mode-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .mode-btn {
+    flex: 1;
+    min-width: 160px;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    position: relative;
+  }
+
+  .mode-btn .mode-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.15rem;
+  }
+
+  .mode-btn:hover { border-color: var(--green-light); color: var(--green-dark); }
+
+  .mode-btn.active {
+    border-color: var(--green-mid);
+    background: var(--green-pale);
+    color: var(--green-dark);
+  }
+
+  .mode-btn.active .mode-label { color: var(--green-mid); }
+
+  /*  Submit  */
+  .submit-row {
+    margin-top: 1.25rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .submit-btn {
+    background: var(--green-mid);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem 2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .submit-btn:hover { background: var(--green-dark); }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { background: #9abfad; cursor: not-allowed; }
+
+  /*  Spinner  */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /*  Results  */
+  #results { display: none; }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .mode-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+  }
+
+  .mode-tag.baseline { background: #e8f0fe; color: #1a56c4; }
+  .mode-tag.rag { background: #fef3c7; color: #92400e; }
+  .mode-tag.agritrust { background: var(--green-pale); color: var(--green-dark); }
+
+  .answer-text {
+    font-size: 0.97rem;
+    line-height: 1.75;
+    color: var(--text-dark);
+    white-space: pre-wrap;
+  }
+
+  /*  Validation panel  */
+  .validation-panel {
+    display: none;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .validation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .metric-box {
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+  }
+
+  .metric-box .metric-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.4rem;
+  }
+
+  .metric-box .metric-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    font-family: 'DM Serif Display', serif;
+  }
+
+  .metric-value.safe { color: var(--green-mid); }
+  .metric-value.flagged { color: var(--red-flag); }
+  .metric-value.confidence { color: var(--green-dark); }
+
+  /*  Sentence breakdown  */
+  .sentence-breakdown { margin-top: 0.5rem; }
+
+  .sentence-breakdown .sec-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.75rem;
+  }
+
+  .sentence-item {
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    margin-bottom: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .sentence-item.supported {
+    background: #f0faf4;
+    border-left: 3px solid var(--green-light);
+  }
+
+  .sentence-item.unsupported {
+    background: #fff5f5;
+    border-left: 3px solid var(--red-flag);
+  }
+
+  .sentence-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .supported .sentence-dot { background: var(--green-light); }
+  .unsupported .sentence-dot { background: var(--red-flag); }
+
+  .sentence-score {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: var(--text-light);
+    font-weight: 600;
+    flex-shrink: 0;
+    padding-top: 0.1rem;
+  }
+
+  /*  Sources  */
+  .sources-list {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  .sources-list .sec-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 0.5rem;
+  }
+
+  .source-chip {
+    display: inline-block;
+    background: var(--green-pale);
+    color: var(--green-dark);
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.25rem 0.7rem;
+    border-radius: 100px;
+    margin: 0.2rem 0.2rem 0 0;
+  }
+
+  /*  Error  */
+  .error-box {
+    background: #fff5f5;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    color: var(--red-flag);
+    font-size: 0.9rem;
+  }
+
+  /* Confidence bar  */
+  .confidence-bar-wrap {
+    margin-top: 0.5rem;
+  }
+
+  .confidence-bar-bg {
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-top: 0.35rem;
+  }
+
+  .confidence-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--green-light), var(--green-mid));
+    transition: width 0.6s ease;
+  }
+
+  /*  Responsive  */
+  @media (max-width: 600px) {
+    .validation-grid { grid-template-columns: 1fr; }
+    .mode-row { flex-direction: column; }
+    .mode-btn { min-width: unset; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌿</div>
+    <span class="logo-text">Agri<span>Trust</span>LLM</span>
+  </div>
+  <span class="header-tag">Hallucination Mitigation Framework</span>
+</header>
+
+<div class="page">
+
+  <div class="intro">
+    <h1>Agricultural Advisory System</h1>
+    <p>A domain-validated framework for detecting and mitigating hallucinations in Large Language Model responses for agricultural queries.</p>
+  </div>
+
+  <div class="crop-badges">
+    <span class="crop-badge">🌾 Rice</span>
+    <span class="crop-badge">🥕 Carrot</span>
+    <span class="crop-badge">🥬 Cabbage</span>
+    <span class="crop-badge">🍅 Tomato</span>
+  </div>
+
+  <!-- Query card -->
+  <div class="card">
+    <div class="card-label">Your Agricultural Query</div>
+    <textarea id="queryInput" placeholder="Ask about crop diseases, pest control, fertilizers, irrigation, soil management..."></textarea>
+
+    <div class="mode-row">
+      <button class="mode-btn" id="btnA" onclick="selectMode('A')">
+        <span class="mode-label">Mode A</span>
+        Baseline LLM
+      </button>
+      <button class="mode-btn" id="btnB" onclick="selectMode('B')">
+        <span class="mode-label">Mode B</span>
+        RAG Only
+      </button>
+      <button class="mode-btn active" id="btnC" onclick="selectMode('C')">
+        <span class="mode-label">Mode C</span>
+        RAG + Validation
+      </button>
+    </div>
+
+    <div class="submit-row">
+      <button class="submit-btn" id="submitBtn" onclick="submitQuery()">
+        <span id="btnText">Submit Query</span>
+        <div class="spinner" id="spinner"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Results card -->
+  <div class="card" id="results">
+    <div class="result-header">
+      <div class="card-label" style="margin-bottom:0">Response</div>
+      <span class="mode-tag" id="modeTag"></span>
+    </div>
+
+    <div id="errorBox" class="error-box" style="display:none"></div>
+    <div class="answer-text" id="answerText"></div>
+
+    <!-- Sources -->
+    <div class="sources-list" id="sourcesList" style="display:none">
+      <div class="sec-title">Knowledge Sources</div>
+      <div id="sourcesContent"></div>
+    </div>
+
+    <!-- Validation panel (Mode C only) -->
+    <div class="validation-panel" id="validationPanel">
+      <div class="card-label">Hallucination Analysis</div>
+      <div class="validation-grid">
+        <div class="metric-box">
+          <div class="metric-label">Hallucination Status</div>
+          <div class="metric-value" id="hallStatus"></div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Confidence Score</div>
+          <div class="metric-value confidence" id="confScore"></div>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-bar-bg">
+              <div class="confidence-bar-fill" id="confBar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sentence-breakdown" id="sentenceBreakdown" style="display:none">
+        <div class="sec-title">Sentence-level Analysis</div>
+        <div id="sentenceList"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let selectedMode = 'C';
+
+  function selectMode(mode) {
+    selectedMode = mode;
+    ['A','B','C'].forEach(m => {
+      document.getElementById('btn' + m).classList.toggle('active', m === mode);
+    });
+  }
+
+  async function submitQuery() {
+    const query = document.getElementById('queryInput').value.trim();
+    if (!query) {
+      alert('Please enter an agricultural query first.');
+      return;
+    }
+
+    // UI loading state
+    const btn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnText.textContent = 'Processing...';
+
+    const resultsDiv = document.getElementById('results');
+    resultsDiv.style.display = 'none';
+
+    // Determine endpoint
+    const endpoints = { 'A': '/baseline', 'B': '/rag', 'C': '/agritrust' };
+    const endpoint = endpoints[selectedMode];
+
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query })
+      });
+
+      const data = await res.json();
+      renderResult(data, selectedMode);
+
+    } catch (err) {
+      renderError('Network error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      spinner.style.display = 'none';
+      btnText.textContent = 'Submit Query';
+    }
+  }
+
+  function renderResult(data, mode) {
+    const resultsDiv = document.getElementById('results');
+    const errorBox = document.getElementById('errorBox');
+    const answerText = document.getElementById('answerText');
+    const modeTag = document.getElementById('modeTag');
+    const validationPanel = document.getElementById('validationPanel');
+    const sourcesList = document.getElementById('sourcesList');
+
+    // Reset
+    errorBox.style.display = 'none';
+    validationPanel.style.display = 'none';
+    sourcesList.style.display = 'none';
+    resultsDiv.style.display = 'block';
+
+    if (data.error) {
+      renderError(data.error);
+      return;
+    }
+
+    // Mode tag
+    const modeLabels = { 'A': 'Baseline', 'B': 'RAG', 'C': 'AgriTrust' };
+    const modeClasses = { 'A': 'baseline', 'B': 'rag', 'C': 'agritrust' };
+    modeTag.textContent = modeLabels[mode];
+    modeTag.className = 'mode-tag ' + modeClasses[mode];
+
+    answerText.textContent = data.answer || 'No answer returned.';
+
+    // Sources (Mode B and C)
+    if (data.sources && data.sources.length > 0) {
+      sourcesList.style.display = 'block';
+      const sc = document.getElementById('sourcesContent');
+      sc.innerHTML = data.sources.map(s =>
+        `<span class="source-chip">📄 ${s}</span>`
+      ).join('');
+    }
+
+    // Validation panel (Mode C)
+    if (mode === 'C') {
+      validationPanel.style.display = 'block';
+
+      const hallStatus = document.getElementById('hallStatus');
+      const confScore = document.getElementById('confScore');
+      const confBar = document.getElementById('confBar');
+      const sentenceBreakdown = document.getElementById('sentenceBreakdown');
+      const sentenceList = document.getElementById('sentenceList');
+
+      // Hallucination status
+      if (data.hallucinated) {
+        hallStatus.textContent = '⚠ Hallucinated';
+        hallStatus.className = 'metric-value flagged';
+      } else {
+        hallStatus.textContent = '✓ Supported';
+        hallStatus.className = 'metric-value safe';
+      }
+
+      // Confidence
+      const conf = data.confidence || 0;
+      confScore.textContent = (conf * 100).toFixed(1) + '%';
+      confBar.style.width = (conf * 100) + '%';
+
+      // Sentence breakdown
+      if (data.sentence_scores && data.sentence_scores.length > 0) {
+        sentenceBreakdown.style.display = 'block';
+        sentenceList.innerHTML = data.sentence_scores.map(s => `
+          <div class="sentence-item ${s.supported ? 'supported' : 'unsupported'}">
+            <div class="sentence-dot"></div>
+            <span>${s.sentence}</span>
+            <span class="sentence-score">${(s.max_similarity * 100).toFixed(0)}%</span>
+          </div>
+        `).join('');
+      } else {
+        sentenceBreakdown.style.display = 'none';
+      }
+    }
+
+    // Scroll to results
+    resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderError(msg) {
+    const resultsDiv = document.getElementById('results');
+    const errorBox = document.getElementById('errorBox');
+    const answerText = document.getElementById('answerText');
+    resultsDiv.style.display = 'block';
+    errorBox.style.display = 'block';
+    errorBox.textContent = '⚠ ' + msg;
+    answerText.textContent = '';
+    document.getElementById('modeTag').textContent = '';
+  }
+
+  // Allow Ctrl+Enter to submit
+  document.getElementById('queryInput').addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'Enter') submitQuery();
+  });
+</script>
+
+</body>
+</html>
